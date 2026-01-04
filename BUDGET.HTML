@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Smart Budget Management App - Track your income and expenses">
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkJ1ZGdldCBNYW5hZ2VyIFBybyIsCiAgInNob3J0X25hbWUiOiAiQnVkZ2V0IFBybyIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjZmZmZmZmIiwKICAidGhlbWVfY29sb3IiOiAiIzY2N2VlYSIsCiAgImRlc2NyaXB0aW9uIjogIlNtYXJ0IEJ1ZGdldCBNYW5hZ2VtZW50IEFwcCIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB3aWR0aD0nMTkyJyBoZWlnaHQ9JzE5Mic+PHJlY3Qgd2lkdGg9JzE5MicgaGVpZ2h0PScxOTInIGZpbGw9JyU2NjdlZWEnLz48dGV4dCB4PSc1MCUnIHk9JzUwJScgZm9udC1zaXplPSc5MCcgdGV4dC1hbmNob3I9J21pZGRsZScgZHk9Jy4zNWVtJz7wn5KwPC90ZXh0Pjwvc3ZnPiIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1MTInIGhlaWdodD0nNTEyJz48cmVjdCB3aWR0aD0nNTEyJyBoZWlnaHQ9JzUxMicgZmlsbD0nJTY2N2VlYScvPjx0ZXh0IHg9JzUwJScgeT0nNTAlJyBmb250LXNpemU9JzI1MCcgdGV4dC1hbmNob3I9J21pZGRsZScgZHk9Jy4zNWVtJz7wn5KwPC90ZXh0Pjwvc3ZnPiIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0KICBdCn0=">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Crect width='192' height='192' fill='%23667eea'/%3E%3Ctext x='50%25' y='50%25' font-size='90' text-anchor='middle' dy='.35em'%3E💰%3C/text%3E%3C/svg%3E">
+    <title>Budget Manager Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .month-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .month-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .month-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .month-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .summary-card h3 {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .summary-card .amount {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            flex-wrap: wrap;
+        }
+
+        .transaction-item:hover {
+            background: #f3f4f6;
+            transform: translateX(5px);
+        }
+
+        .transaction-info {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .transaction-category {
+            font-size: 0.85em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .transaction-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .transaction-amount {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .transaction-amount.income {
+            color: #10b981;
+        }
+
+        .transaction-amount.expense {
+            color: #ef4444;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .ai-chat {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .ai-chat.closed {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .ai-chat.closed .chat-messages,
+        .ai-chat.closed .chat-input {
+            display: none;
+        }
+
+        .ai-chat.closed .chat-header {
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .ai-chat.closed .chat-header {
+            padding: 18px;
+            border-radius: 50%;
+        }
+
+        .chat-toggle {
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            max-height: 350px;
+            min-height: 200px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            animation: slideIn 0.3s;
+            word-wrap: break-word;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            background: #667eea;
+            color: white;
+            margin-left: 40px;
+        }
+
+        .chat-message.ai {
+            background: #f3f4f6;
+            color: #333;
+            margin-right: 40px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            margin-right: 10px;
+        }
+
+        .chat-input button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .pdf-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 2px solid #e5e7eb;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .install-prompt {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .install-prompt button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                padding-bottom: 80px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-chat {
+                width: calc(100% - 20px);
+                right: 10px;
+                left: 10px;
+            }
+
+            .ai-chat.closed {
+                width: 60px;
+                left: auto;
+                right: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .month-btn {
+                padding: 8px 15px;
+                font-size: 0.85em;
+            }
+
+            .summary-card .amount {
+                font-size: 1.5em;
+            }
+
+            .transaction-amount {
+                font-size: 1em;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="install-prompt" id="installPrompt">
+        📱 Install this app on your device for easy access!
+        <div>
+            <button onclick="installApp()">Install</button>
+            <button onclick="dismissInstall()">Not Now</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>💰 Budget Manager Pro</h1>
+            <p>Smart Financial Planning for the Entire Year</p>
+        </div>
+
+        <div class="month-selector">
+            <button class="month-btn active" data-month="0">Jan</button>
+            <button class="month-btn" data-month="1">Feb</button>
+            <button class="month-btn" data-month="2">Mar</button>
+            <button class="month-btn" data-month="3">Apr</button>
+            <button class="month-btn" data-month="4">May</button>
+            <button class="month-btn" data-month="5">Jun</button>
+            <button class="month-btn" data-month="6">Jul</button>
+            <button class="month-btn" data-month="7">Aug</button>
+            <button class="month-btn" data-month="8">Sep</button>
+            <button class="month-btn" data-month="9">Oct</button>
+            <button class="month-btn" data-month="10">Nov</button>
+            <button class="month-btn" data-month="11">Dec</button>
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>Total Income</h3>
+                <div class="amount" id="totalIncome">₦0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Total Expenses</h3>
+                <div class="amount" id="totalExpenses">₦0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Balance</h3>
+                <div class="amount" id="balance">₦0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Savings Rate</h3>
+                <div class="amount" id="savingsRate">0%</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>➕ Add Income</h2>
+                <div class="form-group">
+                    <label>Source</label>
+                    <select id="incomeSource">
+                        <option>Salary</option>
+                        <option>Freelance</option>
+                        <option>Business</option>
+                        <option>Investment</option>
+                        <option>Gift</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₦)</label>
+                    <input type="number" id="incomeAmount" placeholder="0.00" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="incomeDescription" placeholder="Optional">
+                </div>
+                <button class="btn btn-primary" onclick="addIncome()">Add Income</button>
+            </div>
+
+            <div class="card">
+                <h2>➖ Add Expense</h2>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="expenseCategory">
+                        <option>Rent</option>
+                        <option>School Fee</option>
+                        <option>Food</option>
+                        <option>Transportation</option>
+                        <option>Utilities</option>
+                        <option>Healthcare</option>
+                        <option>Entertainment</option>
+                        <option>Shopping</option>
+                        <option>Bills</option>
+                        <option>Savings</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₦)</label>
+                    <input type="number" id="expenseAmount" placeholder="0.00" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="expenseDescription" placeholder="Optional">
+                </div>
+                <button class="btn btn-primary" onclick="addExpense()">Add Expense</button>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>📊 Expense Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Monthly Trends</h2>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Recent Transactions</h2>
+            <div class="transaction-list" id="transactionList">
+                <div class="no-data">No transactions yet. Add your first income or expense!</div>
+            </div>
+        </div>
+
+        <div class="pdf-section">
+            <button class="btn btn-success" onclick="generatePDF()" style="font-size: 1.1em; padding: 15px 40px;">
+                📄 Download Monthly Report (PDF)
+            </button>
+        </div>
+
+        <div class="footer">
+            Produced by OLUSHOLA PAUL
+        </div>
+    </div>
+
+    <div class="ai-chat closed" id="aiChat">
+        <div class="chat-header" onclick="toggleChat()">
+            <span id="chatTitle">🤖</span>
+            <span class="chat-toggle" id="chatToggle">💬</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message ai">
+                Hello! I'm your AI budget assistant. Ask me anything about your finances, spending patterns, or budgeting tips!
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        let currentMonth = 0;
+        let budgetData = {};
+        let expenseChart, trendChart;
+        let deferredPrompt;
+
+        // PWA Installation
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').style.display = 'block';
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    deferredPrompt = null;
+                    document.getElementById('installPrompt').style.display = 'none';
+                });
+            }
+        }
+
+        function dismissInstall() {
+            document.getElementById('installPrompt').style.display = 'none';
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24oZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoY2FjaGVzLm9wZW4oJ2J1ZGdldC1hcHAtdjEnKS50aGVuKGZ1bmN0aW9uKGNhY2hlKSB7CiAgICByZXR1cm4gY2FjaGUuYWRkQWxsKFsnLyddKTsKICB9KSk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uKGV2ZW50KSB7CiAgZXZlbnQucmVzcG9uZFdpdGgoY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24ocmVzcG9uc2UpIHsKICAgIHJldHVybiByZXNwb25zZSB8fCBmZXRjaChldmVudC5yZXF1ZXN0KTsKICB9KSk7Cn0pOw==');
+        }
+
+        // Initialize budget data for all months
+        for (let i = 0; i < 12; i++) {
+            budgetData[i] = {
+                income: [],
+                expenses: [],
+                transactions: []
+            };
+        }
+
+        // Load saved data
+        const savedData = localStorage.getItem('budgetData');
+        if (savedData) {
+            budgetData = JSON.parse(savedData);
+        }
+
+        // Auto-save data
+        function saveData() {
+            localStorage.setItem('budgetData', JSON.stringify(budgetData));
+        }
+
+        // Month selector
+        document.querySelectorAll('.month-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMonth = parseInt(this.dataset.month);
+                updateDisplay();
+            });
+        });
+
+        function addIncome() {
+            const source = document.getElementById('incomeSource').value;
+            const amount = parseFloat(document.getElementById('incomeAmount').value);
+            const description = document.getElementById('incomeDescription').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            const income = {
+                type: 'income',
+                source,
+                amount,
+                description,
+                date: new Date().toISOString()
+            };
+
+            budgetData[currentMonth].income.push(income);
+            budgetData[currentMonth].transactions.push(income);
+
+            document.getElementById('incomeAmount').value = '';
+            document.getElementById('incomeDescription').value = '';
+
+            saveData();
+            updateDisplay();
+        }
+
+        function addExpense() {
+            const category = document.getElementById('expenseCategory').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const description = document.getElementById('expenseDescription').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            const expense = {
+                type: 'expense',
+                category,
+                amount,
+                description,
+                date: new Date().toISOString()
+            };
+
+            budgetData[currentMonth].expenses.push(expense);
+            budgetData[currentMonth].transactions.push(expense);
+
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDescription').value = '';
+
+            saveData();
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const data = budgetData[currentMonth];
+            
+            const totalIncome = data.income.reduce((sum, item) => sum + item.amount, 0);
+            const totalExpenses = data.expenses.reduce((sum, item) => sum + item.amount, 0);
+            const balance = totalIncome - totalExpenses;
+            const savingsRate = totalIncome > 0 ? ((balance / totalIncome) * 100).toFixed(1) : 0;
+
+            document.getElementById('totalIncome').textContent = `₦${totalIncome.toLocaleString()}`;
+            document.getElementById('totalExpenses').textContent = `₦${totalExpenses.toLocaleString()}`;
+            document.getElementById('balance').textContent = `₦${balance.toLocaleString()}`;
+            document.getElementById('savingsRate').textContent = `${savingsRate}%`;
+
+            updateTransactionList();
+            updateCharts();
+        }
+
+        function updateTransactionList() {
+            const data = budgetData[currentMonth];
+            const list = document.getElementById('transactionList');
+            
+            if (data.transactions.length === 0) {
+                list.innerHTML = '<div class="no-data">No transactions yet. Add your first income or expense!</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+
+            const sortedTransactions = [...data.transactions].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            );
+
+            sortedTransactions.forEach((transaction, index) => {
+                const div = document.createElement('div');
+                div.className = 'transaction-item';
+                div.innerHTML = `
+                    <div class="transaction-info">
+                        <div class="transaction-category">
+                            ${transaction.type === 'income' ? transaction.source : transaction.category}
+                        </div>
+                        <div class="transaction-description">
+                            ${transaction.description || 'No description'}
+                        </div>
+                    </div>
+                    <div class="transaction-amount ${transaction.type}">
+                        ${transaction.type === 'income' ? '+' : '-'}₦${transaction.amount.toLocaleString()}
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteTransaction(${index})">Delete</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function deleteTransaction(index) {
+            const data = budgetData[currentMonth];
+            const transaction = data.transactions[index];
+            
+            if (transaction.type === 'income') {
+                const incomeIndex = data.income.findIndex(item => 
+                    item.date === transaction.date && item.amount === transaction.amount
+                );
+                if (incomeIndex > -1) data.income.splice(incomeIndex, 1);
+            } else {
+                const expenseIndex = data.expenses.findIndex(item => 
+                    item.date === transaction.date && item.amount === transaction.amount
+                );
+                if (expenseIndex > -1) data.expenses.splice(expenseIndex, 1);
+            }
+            
+            data.transactions.splice(index, 1);
+            saveData();
+            updateDisplay();
+        }
+
+        function updateCharts() {
+            const data = budgetData[currentMonth];
+            
+            // Expense Distribution Chart
+            const expensesByCategory = {};
+            data.expenses.forEach(expense => {
+                expensesByCategory[expense.category] = (expensesByCategory[expense.category] || 0) + expense.amount;
+            });
+
+            const ctx1 = document.getElementById('expenseChart').getContext('2d');
+            if (expenseChart) expenseChart.destroy();
+            
+            if (Object.keys(expensesByCategory).length === 0) {
+                expenseChart = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['No Data'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e5e7eb']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            } else {
+                expenseChart = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(expensesByCategory),
+                        datasets: [{
+                            data: Object.values(expensesByCategory),
+                            backgroundColor: [
+                                '#667eea', '#764ba2', '#f093fb', '#4facfe',
+                                '#43e97b', '#fa709a', '#fee140', '#30cfd0',
+                                '#a8edea', '#fed6e3', '#c471f5', '#fa6e8c'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Monthly Trend Chart
+            const monthlyData = [];
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            for (let i = 0; i <= currentMonth; i++) {
+                const income = budgetData[i].income.reduce((sum, item) => sum + item.amount, 0);
+                const expenses = budgetData[i].expenses.reduce((sum, item) => sum + item.amount, 0);
+                monthlyData.push({ month: monthNames[i], income, expenses });
+            }
+
+            const ctx2 = document.getElementById('trendChart').getContext('2d');
+            if (trendChart) trendChart.destroy();
+            
+            trendChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: monthlyData.map(d => d.month),
+                    datasets: [{
+                        label: 'Income',
+                        data: monthlyData.map(d => d.income),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Expenses',
+                        data: monthlyData.map(d => d.expenses),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI Chat functionality
+        function toggleChat() {
+            const chat = document.getElementById('aiChat');
+            const toggle = document.getElementById('chatToggle');
+            const title = document.getElementById('chatTitle');
+            
+            if (chat.classList.contains('closed')) {
+                chat.classList.remove('closed');
+                toggle.textContent = '✕';
+                title.textContent = '🤖 AI Financial Assistant';
+            } else {
+                chat.classList.add('closed');
+                toggle.textContent = '💬';
+                title.textContent = '🤖';
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const messagesDiv = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.textContent = message;
+            messagesDiv.appendChild(userMsg);
+            
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            // Add loading indicator
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'chat-message ai';
+            loadingMsg.innerHTML = 'Thinking<span class="loading"></span>';
+            messagesDiv.appendChild(loadingMsg);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            try {
+                const data = budgetData[currentMonth];
+                const totalIncome = data.income.reduce((sum, item) => sum + item.amount, 0);
+                const totalExpenses = data.expenses.reduce((sum, item) => sum + item.amount, 0);
+                
+                const context = `Current month financial data: Total Income: ₦${totalIncome}, Total Expenses: ₦${totalExpenses}, Balance: ₦${totalIncome - totalExpenses}. User question: ${message}`;
+
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: context
+                        }]
+                    })
+                });
+
+                const result = await response.json();
+                const aiResponse = result.content[0].text;
+
+                loadingMsg.remove();
+                
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-message ai';
+                aiMsg.textContent = aiResponse;
+                messagesDiv.appendChild(aiMsg);
+            } catch (error) {
+                loadingMsg.remove();
+                
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'chat-message ai';
+                errorMsg.textContent = getLocalAIResponse(message);
+                messagesDiv.appendChild(errorMsg);
+            }
+            
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function getLocalAIResponse(message) {
+            const data = budgetData[currentMonth];
+            const totalIncome = data.income.reduce((sum, item) => sum + item.amount, 0);
+            const totalExpenses = data.expenses.reduce((sum, item) => sum + item.amount, 0);
+            const balance = totalIncome - totalExpenses;
+            
+            const msg = message.toLowerCase();
+            
+            if (msg.includes('spend') || msg.includes('expense')) {
+                const topExpense = data.expenses.reduce((max, exp) => 
+                    exp.amount > (max?.amount || 0) ? exp : max, null);
+                return `Your total expenses this month are ₦${totalExpenses.toLocaleString()}. ${topExpense ? `Your biggest expense is ${topExpense.category} at ₦${topExpense.amount.toLocaleString()}.` : ''} Consider reviewing your spending in high-cost categories.`;
+            }
+            
+            if (msg.includes('save') || msg.includes('saving')) {
+                const rate = totalIncome > 0 ? ((balance / totalIncome) * 100).toFixed(1) : 0;
+                return `Your current savings rate is ${rate}%. ${rate < 20 ? 'Financial experts recommend saving at least 20% of your income. Try to reduce discretionary spending!' : 'Great job! You\'re saving well.'}`;
+            }
+            
+            if (msg.includes('income')) {
+                return `Your total income this month is ₦${totalIncome.toLocaleString()}. ${data.income.length > 0 ? `You have ${data.income.length} income sources.` : 'Consider adding your income sources.'}`;
+            }
+            
+            return `Based on your current data: Income: ₦${totalIncome.toLocaleString()}, Expenses: ₦${totalExpenses.toLocaleString()}, Balance: ₦${balance.toLocaleString()}. ${balance > 0 ? 'You\'re in a good financial position!' : 'Your expenses exceed income. Consider reviewing your budget.'}`;
+        }
+
+        // PDF Generation
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const data = budgetData[currentMonth];
+            const totalIncome = data.income.reduce((sum, item) => sum + item.amount, 0);
+            const totalExpenses = data.expenses.reduce((sum, item) => sum + item.amount, 0);
+            const balance = totalIncome - totalExpenses;
+            const savingsRate = totalIncome > 0 ? ((balance / totalIncome) * 100).toFixed(1) : 0;
+
+            let yPos = 20;
+
+            // Header with gradient effect
+            pdf.setFillColor(102, 126, 234);
+            pdf.rect(0, 0, 210, 40, 'F');
+            
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFontSize(24);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('💰 BUDGET MANAGER PRO', 105, 20, { align: 'center' });
+            
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'normal');
+            pdf.text(`Monthly Financial Report - ${monthNames[currentMonth]} 2026`, 105, 30, { align: 'center' });
+
+            yPos = 50;
+
+            // Executive Summary Box
+            pdf.setFillColor(247, 250, 252);
+            pdf.roundedRect(15, yPos, 180, 50, 3, 3, 'F');
+            
+            pdf.setTextColor(102, 126, 234);
+            pdf.setFontSize(16);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('EXECUTIVE SUMMARY', 105, yPos + 8, { align: 'center' });
+            
+            pdf.setFontSize(12);
+            pdf.setFont(undefined, 'normal');
+            
+            // Summary data in grid
+            pdf.setTextColor(60, 60, 60);
+            pdf.text('Total Income:', 25, yPos + 20);
+            pdf.setTextColor(16, 185, 129);
+            pdf.setFont(undefined, 'bold');
+            pdf.text(`₦${totalIncome.toLocaleString()}`, 70, yPos + 20);
+            
+            pdf.setTextColor(60, 60, 60);
+            pdf.setFont(undefined, 'normal');
+            pdf.text('Total Expenses:', 25, yPos + 30);
+            pdf.setTextColor(239, 68, 68);
+            pdf.setFont(undefined, 'bold');
+            pdf.text(`₦${totalExpenses.toLocaleString()}`, 70, yPos + 30);
+            
+            pdf.setTextColor(60, 60, 60);
+            pdf.setFont(undefined, 'normal');
+            pdf.text('Net Balance:', 115, yPos + 20);
+            pdf.setTextColor(balance >= 0 ? 16 : 239, balance >= 0 ? 185 : 68, balance >= 0 ? 129 : 68);
+            pdf.setFont(undefined, 'bold');
+            pdf.text(`₦${balance.toLocaleString()}`, 160, yPos + 20);
+            
+            pdf.setTextColor(60, 60, 60);
+            pdf.setFont(undefined, 'normal');
+            pdf.text('Savings Rate:', 115, yPos + 30);
+            pdf.setTextColor(102, 126, 234);
+            pdf.setFont(undefined, 'bold');
+            pdf.text(`${savingsRate}%`, 160, yPos + 30);
+            
+            pdf.setFont(undefined, 'normal');
+            pdf.setFontSize(10);
+            pdf.setTextColor(100, 100, 100);
+            pdf.text('Financial health indicator based on income vs. expenses ratio', 105, yPos + 42, { align: 'center' });
+
+            yPos = 110;
+
+            // Income Breakdown
+            pdf.setFillColor(102, 126, 234);
+            pdf.rect(15, yPos, 180, 8, 'F');
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('📈 INCOME BREAKDOWN', 20, yPos + 6);
+
+            yPos += 15;
+            pdf.setTextColor(60, 60, 60);
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'normal');
+
+            if (data.income.length === 0) {
+                pdf.text('No income recorded for this month', 20, yPos);
+                yPos += 10;
+            } else {
+                data.income.forEach((item, index) => {
+                    if (yPos > 270) {
+                        pdf.addPage();
+                        yPos = 20;
+                    }
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text(`${item.source}:`, 20, yPos);
+                    pdf.setFont(undefined, 'normal');
+                    pdf.setTextColor(16, 185, 129);
+                    pdf.text(`₦${item.amount.toLocaleString()}`, 60, yPos);
+                    pdf.setTextColor(100, 100, 100);
+                    pdf.text(item.description || 'No description', 110, yPos);
+                    yPos += 7;
+                });
+            }
+
+            yPos += 10;
+
+            // Expense Breakdown
+            if (yPos > 240) {
+                pdf.addPage();
+                yPos = 20;
+            }
+
+            pdf.setFillColor(239, 68, 68);
+            pdf.rect(15, yPos, 180, 8, 'F');
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('📉 EXPENSE BREAKDOWN', 20, yPos + 6);
+
+            yPos += 15;
+            pdf.setTextColor(60, 60, 60);
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'normal');
+
+            if (data.expenses.length === 0) {
+                pdf.text('No expenses recorded for this month', 20, yPos);
+                yPos += 10;
+            } else {
+                // Group expenses by category
+                const expensesByCategory = {};
+                data.expenses.forEach(expense => {
+                    if (!expensesByCategory[expense.category]) {
+                        expensesByCategory[expense.category] = [];
+                    }
+                    expensesByCategory[expense.category].push(expense);
+                });
+
+                Object.keys(expensesByCategory).forEach(category => {
+                    if (yPos > 270) {
+                        pdf.addPage();
+                        yPos = 20;
+                    }
+                    
+                    const categoryTotal = expensesByCategory[category].reduce((sum, e) => sum + e.amount, 0);
+                    pdf.setFont(undefined, 'bold');
+                    pdf.setTextColor(102, 126, 234);
+                    pdf.text(`${category}:`, 20, yPos);
+                    pdf.setTextColor(239, 68, 68);
+                    pdf.text(`₦${categoryTotal.toLocaleString()}`, 160, yPos);
+                    yPos += 6;
+                    
+                    expensesByCategory[category].forEach(expense => {
+                        if (yPos > 270) {
+                            pdf.addPage();
+                            yPos = 20;
+                        }
+                        pdf.setFont(undefined, 'normal');
+                        pdf.setTextColor(80, 80, 80);
+                        pdf.text(`  • ₦${expense.amount.toLocaleString()}`, 25, yPos);
+                        pdf.setTextColor(120, 120, 120);
+                        pdf.text(expense.description || 'No description', 70, yPos);
+                        yPos += 5;
+                    });
+                    yPos += 3;
+                });
+            }
+
+            yPos += 10;
+
+            // Financial Insights
+            if (yPos > 230) {
+                pdf.addPage();
+                yPos = 20;
+            }
+
+            pdf.setFillColor(102, 126, 234);
+            pdf.rect(15, yPos, 180, 8, 'F');
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('💡 FINANCIAL INSIGHTS & RECOMMENDATIONS', 20, yPos + 6);
+
+            yPos += 15;
+            pdf.setTextColor(60, 60, 60);
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'normal');
+
+            const insights = [];
+            
+            if (balance > 0) {
+                insights.push(`✓ Positive cash flow: You saved ₦${balance.toLocaleString()} this month.`);
+            } else if (balance < 0) {
+                insights.push(`⚠ Negative cash flow: You overspent by ₦${Math.abs(balance).toLocaleString()}.`);
+                insights.push('  Recommendation: Review your expenses and identify areas to cut back.');
+            }
+
+            if (parseFloat(savingsRate) >= 20) {
+                insights.push(`✓ Excellent savings rate of ${savingsRate}% - you're on track for financial goals!`);
+            } else if (parseFloat(savingsRate) < 20 && balance > 0) {
+                insights.push(`⚠ Savings rate is ${savingsRate}%. Aim for at least 20% to build wealth.`);
+            }
+
+            if (data.expenses.length > 0) {
+                const topExpense = data.expenses.reduce((max, exp) => 
+                    exp.amount > max.amount ? exp : max
+                );
+                insights.push(`• Largest expense: ${topExpense.category} - ₦${topExpense.amount.toLocaleString()}`);
+            }
+
+            const expenseCategories = [...new Set(data.expenses.map(e => e.category))];
+            insights.push(`• You tracked expenses across ${expenseCategories.length} categories this month.`);
+
+            insights.forEach(insight => {
+                if (yPos > 275) {
+                    pdf.addPage();
+                    yPos = 20;
+                }
+                const lines = pdf.splitTextToSize(insight, 170);
+                lines.forEach(line => {
+                    pdf.text(line, 20, yPos);
+                    yPos += 6;
+                });
+            });
+
+            // Footer
+            const pageCount = pdf.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                pdf.setPage(i);
+                pdf.setFillColor(102, 126, 234);
+                pdf.rect(0, 287, 210, 10, 'F');
+                pdf.setTextColor(255, 255, 255);
+                pdf.setFontSize(9);
+                pdf.text(`Produced by OLUSHOLA PAUL | Page ${i} of ${pageCount}`, 105, 293, { align: 'center' });
+                pdf.setFontSize(8);
+                pdf.text(`Generated on ${new Date().toLocaleDateString()}`, 105, 297, { align: 'center' });
+            }
+
+            pdf.save(`Budget_Report_${monthNames[currentMonth]}_2026.pdf`);
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>
